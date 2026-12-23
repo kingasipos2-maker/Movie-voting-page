@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas Movie Vote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff8ec;--red:#d62839;--red-dark:#a81c2b;--green:#1f6f4a;--ink:#3b2a26;--muted:#8a6f66;--gold:#ffc83d;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--ink);font:17px/1.4 "Fredoka",ui-rounded,"Nunito","Segoe UI",system-ui,sans-serif;
+background:radial-gradient(ellipse at 50% 0%,#1d5c47 0%,#0f3b2e 45%,#082219 100%) fixed;overflow-x:hidden}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.lights{position:relative;height:46px;margin:0 -8px;overflow:hidden;z-index:2}
+.lights::before{content:"";position:absolute;left:0;right:0;top:6px;height:14px;border-bottom:2px solid #3a2a1e;border-radius:0 0 50% 50%/0 0 100% 100%}
+.bulb{position:absolute;top:14px;width:12px;height:18px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:twinkle 1.8s ease-in-out infinite}
+.bulb::before{content:"";position:absolute;left:3px;top:-5px;width:6px;height:6px;background:#3a2a1e;border-radius:2px}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.3) drop-shadow(0 0 6px currentColor)}50%{opacity:.35;filter:brightness(.8)}}
+main{position:relative;z-index:3;max-width:620px;margin:0 auto;padding:8px 16px 56px}
+header{text-align:center;color:var(--cream);margin-bottom:18px}
+.tree{display:inline-block;font-size:54px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+h1{margin:0;font-size:32px;font-weight:600;letter-spacing:.01em;text-shadow:0 2px 0 var(--red-dark)}
+.sub{margin:4px 0 0;color:#cfe8da}
+.add,li{background:var(--cream);border-radius:22px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.add{display:flex;flex-direction:column;gap:10px;padding:16px;margin-bottom:22px;border:3px dashed var(--red)}
+input{font:inherit;color:var(--ink);background:#fff;border:2px solid #f0dcc6;border-radius:14px;padding:11px 14px;width:100%}
+input::placeholder{color:#b7a094}
+input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(31,111,74,.2)}
+button{font:inherit;cursor:pointer}
+.primary{background:var(--red);color:#fff;border:0;border-radius:14px;padding:12px 16px;font-weight:600;box-shadow:0 4px 0 var(--red-dark);transition:transform .1s,box-shadow .1s}
+.primary:hover{transform:translateY(-1px)}
+.primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--red-dark)}
+.primary:disabled{opacity:.55;cursor:default}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+li{position:relative;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;overflow:hidden;animation:pop .35s ease-out both}
+li::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:repeating-linear-gradient(45deg,var(--red) 0 8px,#fff 8px 16px)}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(6px)}to{opacity:1;transform:none}}
+.rank{width:30px;text-align:center;color:var(--muted);font-weight:600;font-size:18px}
+.rank.top{font-size:24px;animation:bob 2.4s ease-in-out infinite}
+.info{flex:1;min-width:0}
+.title{font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.vote{display:flex;flex-direction:column;align-items:center;min-width:62px;border:2px solid #e6d3bc;background:#fff;color:var(--ink);border-radius:16px;padding:6px 10px;transition:transform .15s}
+.vote:hover{transform:scale(1.06)}
+.vote.on{background:#e6f5ec;border-color:var(--green);color:var(--green)}
+.vote.on .ico{animation:wiggle .6s}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-20deg) scale(1.3)}75%{transform:rotate(20deg) scale(1.3)}}
+.ico{font-size:20px;line-height:1.1}
+.vote b{font-size:15px;line-height:1.1}
+.del{background:none;border:0;color:#c7aea0;font-size:18px;padding:4px}
+.del:hover{color:var(--red)}
+.demo{display:inline-block;margin-top:10px;padding:6px 12px;border-radius:999px;background:rgba(255,200,61,.18);color:#ffe9a8;font-size:13px}
+.msg{color:#e8f4ec;text-align:center;padding:24px 0;font-size:18px}
+.err{color:var(--red-dark);font-size:14px;min-height:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<main>
+  <header>
+    <div class="tree">🎄</div>
+    <h1>Christmas Movie Vote</h1>
+    <p class="sub">Suggest a movie, then vote for your favourites!</p>
+  </header>
+  <div class="add">
+    <input id="title" placeholder="🎬 Movie title" maxlength="100" autocomplete="off">
+    <input id="note" placeholder="Why this one? (optional)" maxlength="140" autocomplete="off">
+    <button class="primary" id="addBtn">🎁 Suggest movie</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+  <ul id="list"></ul>
+  <div class="msg" id="status">Loading…</div>
+</main>
+<script>
+// ====== SETUP: paste your Firebase Realtime Database URL between the quotes ======
+// Example: "https://my-movie-vote-default-rtdb.europe-west1.firebasedatabase.app"
+var DB_URL = "https://movie-database-9457f-default-rtdb.europe-west1.firebasedatabase.app";
+// =================================================================================
+
+// ---- Twinkling lights ----
+(function(){
+  var box=document.getElementById('lights'), colors=['#ff4d5e','#ffc83d','#4ade80','#5cc8ff'];
+  var n=Math.ceil(window.innerWidth/38);
+  for(var i=0;i<n;i++){
+    var b=document.createElement('span');b.className='bulb';
+    var c=colors[i%colors.length];
+    b.style.left=(i*38+8)+'px';b.style.background=c;b.style.color=c;
+    b.style.animationDelay=(i%5)*0.35+'s';
+    var y=Math.sin(i/n*Math.PI)*8; b.style.top=(10+y)+'px';
+    box.appendChild(b);
+  }
+})();
+
+// ---- Falling snow ----
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cv=document.getElementById('snow'), ctx=cv.getContext('2d'), flakes=[], W,H;
+  function size(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  size();window.addEventListener('resize',size);
+  var count=Math.min(120,Math.floor(window.innerWidth/8));
+  for(var i=0;i<count;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,s:Math.random()*1+.5,p:Math.random()*6.28,d:Math.random()*.02+.005});
+  function tick(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.9)';
+    flakes.forEach(function(f){
+      f.p+=f.d; f.y+=f.s; f.x+=Math.sin(f.p)*.6;
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+      ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// ---- Movie voting ----
+(function(){
+  var base = DB_URL.replace(/\/+$/,'');
+  var listEl=document.getElementById('list'), statusEl=document.getElementById('status'), errEl=document.getElementById('err');
+  var titleEl=document.getElementById('title'), noteEl=document.getElementById('note'), addBtn=document.getElementById('addBtn');
+
+  function setStatus(t){statusEl.textContent=t;statusEl.style.display=t?'block':'none';}
+  function showErr(t){errEl.textContent=t||'';}
+
+  var local = base.indexOf('PASTE_YOUR')!==-1 || !/^https:\/\//.test(base);
+  if(local){
+    var demo=document.createElement('div');demo.className='demo';
+    demo.textContent='Preview mode: votes are only saved on this device. Add a database URL to share votes with friends.';
+    document.querySelector('header').appendChild(demo);
+  }
+
+  var me;
+  try{ me=localStorage.getItem('mv_voter'); if(!me){me='v'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('mv_voter',me);} }
+  catch(e){ me='v'+Math.random().toString(36).slice(2); }
+
+  var data={movies:{},votes:{}};
+
+  function localApi(method,path,body){
+    var db={};
+    try{db=JSON.parse(localStorage.getItem('mv_demo')||'{}');}catch(e){}
+    var parts=path.split('/').filter(Boolean), out;
+    if(method==='GET'){
+      out=db;
+    }else{
+      var node=db;
+      for(var i=0;i<parts.length-1;i++){node=node[parts[i]]=node[parts[i]]||{};}
+      var last=parts[parts.length-1];
+      if(method==='PUT') node[last]=body; else delete node[last];
+    }
+    try{localStorage.setItem('mv_demo',JSON.stringify(db));}catch(e){}
+    return Promise.resolve(out===undefined?null:out);
+  }
+
+  function api(method,path,body){
+    if(local) return localApi(method,path,body);
+    return fetch(base+'/'+path+'.json',{method:method,body:body===undefined?undefined:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error('Request failed ('+r.status+')'); return r.json(); });
+  }
+
+  function render(){
+    var rows=Object.keys(data.movies).map(function(id){
+      var m=data.movies[id], v=data.votes[id]||{};
+      return {id:id,m:m,count:Object.keys(v).length,mine:!!v[me]};
+    }).sort(function(a,b){ return b.count-a.count || (a.m.createdAt||0)-(b.m.createdAt||0); });
+    listEl.textContent='';
+    rows.forEach(function(r,i){
+      var li=document.createElement('li');
+      var rank=document.createElement('div');
+      var isTop=(i===0&&r.count>0);
+      rank.className='rank'+(isTop?' top':'');rank.textContent=isTop?'⭐':(i+1);
+      var info=document.createElement('div');info.className='info';
+      var t=document.createElement('div');t.className='title';t.textContent=r.m.title||'';
+      info.appendChild(t);
+      if(r.m.note){var n=document.createElement('div');n.className='note';n.textContent=r.m.note;info.appendChild(n);}
+      var btn=document.createElement('button');
+      btn.className='vote'+(r.mine?' on':'');
+      btn.setAttribute('aria-pressed',r.mine?'true':'false');
+      btn.setAttribute('aria-label','Vote for '+(r.m.title||''));
+      var ico=document.createElement('span');ico.className='ico';ico.textContent=r.mine?'🎅':'🎄';
+      var c=document.createElement('b');c.textContent=r.count;
+      btn.appendChild(ico);btn.appendChild(c);
+      btn.addEventListener('click',function(){toggle(r.id,r.mine);});
+      li.appendChild(rank);li.appendChild(info);li.appendChild(btn);
+      if(r.m.by===me){
+        var d=document.createElement('button');d.className='del';d.textContent='✕';
+        d.setAttribute('aria-label','Remove '+(r.m.title||''));
+        d.addEventListener('click',function(){removeMovie(r.id);});
+        li.appendChild(d);
+      }
+      listEl.appendChild(li);
+    });
+    setStatus(rows.length?'':'No suggestions yet. Santa is waiting! 🎅');
+  }
+
+  function refresh(){
+    return api('GET','').then(function(d){
+      d=d||{};
+      data.movies=d.movies||{};
+      data.votes=d.votes||{};
+      showErr('');
+      render();
+    }).catch(function(){
+      if(!Object.keys(data.movies).length) setStatus('Could not load. Check the database URL and that its rules allow read/write.');
+    });
+  }
+
+  function toggle(id,has){
+    showErr('');
+    data.votes[id]=data.votes[id]||{};
+    if(has) delete data.votes[id][me]; else data.votes[id][me]=true;
+    render();
+    (has?api('DELETE','votes/'+id+'/'+me):api('PUT','votes/'+id+'/'+me,true))
+      .catch(function(e){showErr(e.message);}).then(refresh);
+  }
+  function removeMovie(id){
+    showErr('');
+    delete data.movies[id]; render();
+    Promise.all([api('DELETE','movies/'+id),api('DELETE','votes/'+id)])
+      .catch(function(e){showErr(e.message);}).then(refresh);
+  }
+  function add(){
+    var title=titleEl.value.trim();
+    if(!title) return;
+    showErr('');
+    addBtn.disabled=true;
+    var id='m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    var movie={title:title,note:noteEl.value.trim(),by:me,createdAt:Date.now()};
+    api('PUT','movies/'+id,movie)
+      .then(function(){titleEl.value='';noteEl.value='';titleEl.focus();})
+      .catch(function(e){showErr(e.message);})
+      .then(function(){addBtn.disabled=false;return refresh();});
+  }
+
+  addBtn.addEventListener('click',add);
+  titleEl.addEventListener('keydown',function(e){if(e.key==='Enter')add();});
+  noteEl.addEventListener('keydown',function(e){if(e.key==='Enter')add();});
+
+  refresh();
+  setInterval(function(){ if(!document.hidden && document.activeElement!==titleEl && document.activeElement!==noteEl) refresh(); },4000);
+})();
+</script>
+</body>
+</html>
